@@ -1,0 +1,4 @@
+# Abaikan file monolitik lama
+docker-compose.legacy.yml
+db.legacy.sql
+seed.legacy.sql

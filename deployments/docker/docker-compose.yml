@@ -1,4 +1,27 @@
+version: '3.8'
+
 services:
+  identity-db:
+    image: postgres:15-alpine
+    container_name: supermart-identity-db
+    restart: always
+    environment:
+      POSTGRES_DB: identity_service_db
+      POSTGRES_USER: identity_admin
+      POSTGRES_PASSWORD: identity_secret_pass
+    ports:
+      - "5431:5432"
+    volumes:
+      - identity_db_data:/var/lib/postgresql/data
+      - ./init-scripts/identity:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U identity_admin -d identity_service_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - supermart-network
+
   catalog-db:
     image: mongo:8.0.4
     container_name: supermart-catalog-db
@@ -11,12 +34,123 @@ services:
       - "27017:27017"
     volumes:
       - catalog_db_data:/data/db
-      - ./init-scripts/catalog/init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+      - ./init-scripts/catalog:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
       interval: 5s
       timeout: 5s
       retries: 5
+    networks:
+      - supermart-network
+
+  inventory-db:
+    image: mysql:8.0
+    container_name: supermart-inventory-db
+    restart: always
+    environment:
+      MYSQL_DATABASE: inventory_service_db
+      MYSQL_USER: inventory_admin
+      MYSQL_PASSWORD: inventory_secret_pass
+      MYSQL_ROOT_PASSWORD: root_inventory_pass
+    ports:
+      - "3308:3306"
+    volumes:
+      - inventory_db_data:/var/lib/mysql
+      - ./init-scripts/inventory:/docker-entrypoint-initdb.d:ro
+    command: --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "inventory_admin", "-pinventory_secret_pass"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - supermart-network
+
+  order-db:
+    image: postgres:15-alpine
+    container_name: supermart-order-db
+    restart: always
+    environment:
+      POSTGRES_DB: order_service_db
+      POSTGRES_USER: order_admin
+      POSTGRES_PASSWORD: order_secret_pass
+    ports:
+      - "5434:5432"
+    volumes:
+      - order_db_data:/var/lib/postgresql/data
+      - ./init-scripts/order:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U order_admin -d order_service_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - supermart-network
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: supermart-rabbitmq
+    restart: always
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    networks:
+      - supermart-network
+
+  catalog-service:
+    build:
+      context: ../../backend
+      dockerfile: Dockerfile
+    container_name: supermart-catalog-service
+    restart: unless-stopped
+    env_file:
+      - ../../.env
+    expose:
+      - "3000"
+    depends_on:
+      catalog-db:
+        condition: service_healthy
+    networks:
+      - supermart-network
+
+  order-service:
+    build:
+      context: ../../backend
+      dockerfile: Dockerfile
+    container_name: supermart-order-service
+    restart: unless-stopped
+    env_file:
+      - ../../.env
+    expose:
+      - "3000"
+    depends_on:
+      order-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - supermart-network
+
+  api-gateway:
+    image: devopsfaith/krakend:2.6.3
+    container_name: supermart-api-gateway
+    restart: unless-stopped
+    ports:
+      - "8000:8080"
+    volumes:
+      - ../../gateway/krakend.json:/etc/krakend/krakend.json:ro
+    depends_on:
+      - catalog-service
+      - order-service
     networks:
       - supermart-network
 

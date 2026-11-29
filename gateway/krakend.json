@@ -1,0 +1,83 @@
+{
+  "$schema": "https://www.krakend.io/schema/v2.6/krakend.json",
+  "version": 3,
+  "name": "Nusantara SuperMart API Gateway",
+  "port": 8080,
+  "timeout": "3000ms",
+  "endpoints": [
+    {
+      "endpoint": "/api/v1/health",
+      "method": "GET",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "/api/v1/health",
+          "encoding": "json",
+          "host": [
+            "http://catalog-service:3000"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/api/v1/categories",
+      "method": "GET",
+      "output_encoding": "json",
+      "extra_config": {
+        "qos/ratelimit/router": {
+          "max_rate": 10,
+          "client_max_rate": 5,
+          "every": "10s",
+          "capacity": 5,
+          "strategy": "ip"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/api/v1/catalog/categories",
+          "encoding": "json",
+          "host": [
+            "http://catalog-service:3000"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/api/v1/catalog/products",
+      "method": "GET",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "/api/v1/catalog/products",
+          "encoding": "json",
+          "host": [
+            "http://catalog-service:3000"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/api/v1/catalog-overview",
+      "method": "GET",
+      "output_encoding": "json",
+      "backend": [
+        {
+          "url_pattern": "/api/v1/catalog/products",
+          "group": "catalog_products",
+          "encoding": "json",
+          "host": [
+            "http://catalog-service:3000"
+          ]
+        },
+        {
+          "url_pattern": "/api/v1/health",
+          "group": "order_service_health",
+          "encoding": "json",
+          "host": [
+            "http://order-service:3000"
+          ]
+        }
+      ]
+    }
+  ]
+}

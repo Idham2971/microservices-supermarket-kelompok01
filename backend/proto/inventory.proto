@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package inventory;
+
+option go_package = "github.com/nusantara-supermart/backend/proto/inventorypb;inventorypb";
+// Layanan gRPC untuk komunikasi sinkron antara Order Service dan Inventory Service
+service InventoryService {
+  // Memeriksa dan mengunci stok sebelum pesanan diproses
+  rpc CheckAndLockStock (StockRequest) returns (StockResponse);
+  
+  // Mengembalikan stok jika transaksi dibatalkan (opsional untuk kompensasi)
+  rpc ReleaseStock (StockReleaseRequest) returns (StockReleaseResponse);
+}
+
+message StockRequest {
+  string product_id = 1;
+  int32 quantity = 2;
+  string order_id = 3;
+}
+
+message StockResponse {
+  bool success = 1;
+  string message = 2;
+  int32 remaining_stock = 3;
+}
+
+message StockReleaseRequest {
+  string product_id = 1;
+  int32 quantity = 2;
+  string order_id = 3;
+}
+
+message StockReleaseResponse {
+  bool success = 1;
+  string message = 2;
+}

@@ -38,6 +38,21 @@ func GenerateToken(userID, email, role string, cfg *config.Config) (string, erro
 	return token.SignedString([]byte(cfg.JWTSecret))
 }
 
+func GatewayIdentityRequired() fiber.Handler {
+	return func(c fiber.Ctx) error {
+		userID := strings.TrimSpace(c.Get("X-User-ID"))
+		userRole := strings.TrimSpace(c.Get("X-User-Role"))
+
+		if userID == "" {
+			return response.Error(c, fiber.StatusUnauthorized, "Missing verified identity context from gateway", nil)
+		}
+
+		c.Locals("userID", userID)
+		c.Locals("userRole", userRole)
+		return c.Next()
+	}
+}
+
 func AuthRequired(cfg *config.Config) fiber.Handler {
 	return func(c fiber.Ctx) error {
 		authHeader := c.Get("Authorization")
@@ -69,7 +84,6 @@ func AuthRequired(cfg *config.Config) fiber.Handler {
 	}
 }
 
-// OptionalAuth attaches user info if token is valid, but allows unauthenticated requests
 func OptionalAuth(cfg *config.Config) fiber.Handler {
 	return func(c fiber.Ctx) error {
 		authHeader := c.Get("Authorization")

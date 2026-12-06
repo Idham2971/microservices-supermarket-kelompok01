@@ -1,0 +1,9 @@
+{
+  "keys": [
+    {
+      "kty": "oct",
+      "alg": "HS256",
+      "k": "c3VwZXJtYXJ0LXNlY3JldC1rZXktZm9yLW51c2FudGFyYS1jb3Vyc2UtMjAyNg"
+    }
+  ]
+}

@@ -6,27 +6,19 @@ import (
 	"github.com/nusantara-supermart/backend/pkg/middleware"
 )
 
-func RegisterRoutes(router fiber.Router, handler *Handler, cfg *config.Config) {
-	orderGroup := router.Group("/orders")
+func RegisterRoutes(api fiber.Router, h *Handler, cfg *config.Config) {
+	orders := api.Group("/orders", middleware.GatewayIdentityRequired())
 
-	authRequired := middleware.AuthRequired(cfg)
-	staffOrAdmin := middleware.RolesRequired("SUPER_ADMIN", "WAREHOUSE_STAFF")
-	customerOnly := middleware.StrictRolesRequired("CUSTOMER")
+	orders.Get("/statuses", h.GetStatuses)
+	orders.Get("/cart", h.GetCart)
+	orders.Post("/cart", h.AddToCart)
+	orders.Put("/cart/:id", h.UpdateCartItem)
+	orders.Delete("/cart/:id", h.RemoveCartItem)
 
-	// Cart routes (Khusus Pelanggan)
-	orderGroup.Get("/cart", handler.GetCart, authRequired, customerOnly)
-	orderGroup.Post("/cart", handler.AddToCart, authRequired, customerOnly)
-	orderGroup.Put("/cart/:id", handler.UpdateCartItem, authRequired, customerOnly)
-	orderGroup.Delete("/cart/:id", handler.RemoveCartItem, authRequired, customerOnly)
-	orderGroup.Post("/checkout", handler.Checkout, authRequired, customerOnly)
-
-	// Order routes
-	orderGroup.Get("/statuses", handler.GetStatuses, authRequired)
-	orderGroup.Get("/", handler.GetOrders, authRequired)
-	orderGroup.Get("/:id", handler.GetOrderByID, authRequired)
-	orderGroup.Post("/:id/cancel", handler.CancelOrder, authRequired)
-	orderGroup.Post("/:id/notes", handler.AddOrderNote, authRequired)
-
-	// Staff/Admin status update
-	orderGroup.Put("/:id/status", handler.UpdateOrderStatus, authRequired, staffOrAdmin)
+	orders.Post("/checkout", h.Checkout)
+	orders.Get("/", h.GetOrders)
+	orders.Get("/:id", h.GetOrderByID)
+	orders.Patch("/:id/status", middleware.RolesRequired("SUPER_ADMIN", "WAREHOUSE_STAFF"), h.UpdateOrderStatus)
+	orders.Post("/:id/cancel", h.CancelOrder)
+	orders.Post("/:id/notes", h.AddOrderNote)
 }

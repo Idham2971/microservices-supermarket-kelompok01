@@ -1,7 +1,7 @@
 {
   "$schema": "https://www.krakend.io/schema/v2.6/krakend.json",
   "version": 3,
-  "name": "Nusantara SuperMart API Gateway",
+  "name": "Nusantara SuperMart Secure API Gateway",
   "port": 8080,
   "timeout": "3000ms",
   "endpoints": [
@@ -20,24 +20,19 @@
       ]
     },
     {
-      "endpoint": "/api/v1/categories",
-      "method": "GET",
+      "endpoint": "/api/v1/auth/login",
+      "method": "POST",
       "output_encoding": "json",
-      "extra_config": {
-        "qos/ratelimit/router": {
-          "max_rate": 10,
-          "client_max_rate": 5,
-          "every": "10s",
-          "capacity": 5,
-          "strategy": "ip"
-        }
-      },
+      "input_headers": [
+        "Content-Type"
+      ],
       "backend": [
         {
-          "url_pattern": "/api/v1/catalog/categories",
+          "url_pattern": "/api/v1/auth/login",
+          "method": "POST",
           "encoding": "json",
           "host": [
-            "http://catalog-service:3000"
+            "http://auth-service:3000"
           ]
         }
       ]
@@ -57,24 +52,154 @@
       ]
     },
     {
-      "endpoint": "/api/v1/catalog-overview",
+      "endpoint": "/api/v1/orders",
       "method": "GET",
       "output_encoding": "json",
+      "input_headers": [
+        "Content-Type",
+        "Authorization"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "HS256",
+          "jwk_local_path": "/etc/krakend/symmetric-key.json",
+          "disable_jwk_security": true,
+          "roles_key": "role",
+          "roles": [
+            "CUSTOMER",
+            "SUPER_ADMIN"
+          ],
+          "propagate_claims": [
+            ["sub", "X-User-ID"],
+            ["role", "X-User-Role"]
+          ]
+        },
+        "qos/ratelimit/router": {
+          "max_rate": 20,
+          "client_max_rate": 5,
+          "every": "1m",
+          "capacity": 5,
+          "strategy": "header",
+          "key": "X-User-ID"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/api/v1/orders",
+          "encoding": "json",
+          "host": [
+            "http://order-service:3000"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/api/v1/orders/checkout",
+      "method": "POST",
+      "output_encoding": "json",
+      "input_headers": [
+        "Content-Type",
+        "Authorization"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "HS256",
+          "jwk_local_path": "/etc/krakend/symmetric-key.json",
+          "disable_jwk_security": true,
+          "roles_key": "role",
+          "roles": [
+            "CUSTOMER",
+            "SUPER_ADMIN"
+          ],
+          "propagate_claims": [
+            ["sub", "X-User-ID"],
+            ["role", "X-User-Role"]
+          ]
+        },
+        "qos/ratelimit/router": {
+          "max_rate": 20,
+          "client_max_rate": 5,
+          "every": "1m",
+          "capacity": 5,
+          "strategy": "header",
+          "key": "X-User-ID"
+        }
+      },
+      "backend": [
+        {
+          "url_pattern": "/api/v1/orders/checkout",
+          "method": "POST",
+          "encoding": "json",
+          "host": [
+            "http://order-service:3000"
+          ]
+        }
+      ]
+    },
+    {
+      "endpoint": "/api/v1/admin/products",
+      "method": "POST",
+      "output_encoding": "json",
+      "input_headers": [
+        "Content-Type",
+        "Authorization"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "HS256",
+          "jwk_local_path": "/etc/krakend/symmetric-key.json",
+          "disable_jwk_security": true,
+          "roles_key": "role",
+          "roles": [
+            "SUPER_ADMIN"
+          ],
+          "propagate_claims": [
+            ["sub", "X-User-ID"],
+            ["role", "X-User-Role"]
+          ]
+        }
+      },
       "backend": [
         {
           "url_pattern": "/api/v1/catalog/products",
-          "group": "catalog_products",
+          "method": "POST",
           "encoding": "json",
           "host": [
             "http://catalog-service:3000"
           ]
-        },
+        }
+      ]
+    },
+    {
+      "endpoint": "/api/v1/admin/products/{id}",
+      "method": "DELETE",
+      "output_encoding": "json",
+      "input_headers": [
+        "Content-Type",
+        "Authorization"
+      ],
+      "extra_config": {
+        "auth/validator": {
+          "alg": "HS256",
+          "jwk_local_path": "/etc/krakend/symmetric-key.json",
+          "disable_jwk_security": true,
+          "roles_key": "role",
+          "roles": [
+            "SUPER_ADMIN"
+          ],
+          "propagate_claims": [
+            ["sub", "X-User-ID"],
+            ["role", "X-User-Role"]
+          ]
+        }
+      },
+      "backend": [
         {
-          "url_pattern": "/api/v1/health",
-          "group": "order_service_health",
+          "url_pattern": "/api/v1/catalog/products/{id}",
+          "method": "DELETE",
           "encoding": "json",
           "host": [
-            "http://order-service:3000"
+            "http://catalog-service:3000"
           ]
         }
       ]

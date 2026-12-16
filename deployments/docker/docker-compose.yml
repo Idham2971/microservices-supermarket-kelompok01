@@ -140,6 +140,22 @@ services:
     networks:
       - supermart-network
 
+  auth-service:
+    build:
+      context: ../../backend
+      dockerfile: Dockerfile
+    container_name: supermart-auth-service
+    restart: unless-stopped
+    env_file:
+      - ../../.env
+    expose:
+      - "3000"
+    depends_on:
+      identity-db:
+        condition: service_healthy
+    networks:
+      - supermart-network
+
   api-gateway:
     image: devopsfaith/krakend:2.6.3
     container_name: supermart-api-gateway
@@ -148,7 +164,9 @@ services:
       - "8000:8080"
     volumes:
       - ../../gateway/krakend.json:/etc/krakend/krakend.json:ro
+      - ../../gateway/symmetric-key.json:/etc/krakend/symmetric-key.json:ro
     depends_on:
+      - auth-service
       - catalog-service
       - order-service
     networks:

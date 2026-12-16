@@ -6,25 +6,21 @@ import (
 	"github.com/nusantara-supermart/backend/pkg/middleware"
 )
 
-func RegisterRoutes(router fiber.Router, handler *Handler, cfg *config.Config) {
-	catalogGroup := router.Group("/catalog")
+func RegisterRoutes(api fiber.Router, h *Handler, cfg *config.Config) {
+	cat := api.Group("/catalog")
 
-	// Public routes
-	catalogGroup.Get("/products", handler.ListProducts)
-	catalogGroup.Get("/products/:id", handler.GetProduct)
-	catalogGroup.Get("/products/:id/reviews", handler.GetReviews)
-	catalogGroup.Get("/categories", handler.GetCategories)
-	catalogGroup.Get("/brands", handler.GetBrands)
+	cat.Get("/products", h.ListProducts)
+	cat.Get("/products/:id", h.GetProduct)
+	cat.Get("/products/:id/reviews", h.GetReviews)
+	cat.Get("/categories", h.GetCategories)
+	cat.Get("/brands", h.GetBrands)
 
-	// Authenticated routes
-	authRequired := middleware.AuthRequired(cfg)
-	catalogGroup.Post("/products/:id/reviews", handler.AddReview, authRequired)
+	cat.Post("/products/:id/reviews", middleware.GatewayIdentityRequired(), h.AddReview)
 
-	// Admin routes
-	adminOnly := middleware.RolesRequired("SUPER_ADMIN")
-	catalogGroup.Post("/products", handler.CreateProduct, authRequired, adminOnly)
-	catalogGroup.Put("/products/:id", handler.UpdateProduct, authRequired, adminOnly)
-	catalogGroup.Delete("/products/:id", handler.DeleteProduct, authRequired, adminOnly)
-	catalogGroup.Post("/categories", handler.CreateCategory, authRequired, adminOnly)
-	catalogGroup.Post("/brands", handler.CreateBrand, authRequired, adminOnly)
+	admin := cat.Group("", middleware.GatewayIdentityRequired(), middleware.RolesRequired("SUPER_ADMIN"))
+	admin.Post("/products", h.CreateProduct)
+	admin.Put("/products/:id", h.UpdateProduct)
+	admin.Delete("/products/:id", h.DeleteProduct)
+	admin.Post("/categories", h.CreateCategory)
+	admin.Post("/brands", h.CreateBrand)
 }

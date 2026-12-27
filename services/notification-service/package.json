@@ -1,0 +1,14 @@
+﻿{
+  "name": "notification-service",
+  "version": "1.0.0",
+  "main": "src/notification_worker.js",
+  "scripts": {
+    "start": "node src/notification_worker.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "amqplib": "^2.3.1"
+  }
+}

@@ -2,3 +2,49 @@
 docker-compose.legacy.yml
 db.legacy.sql
 seed.legacy.sql
+# Local build artifacts
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+
+# Node dependencies
+node_modules/
+frontend/node_modules/
+**/node_modules/
+
+# Temporary patch files (percobaan lokal)
+patch-*.json
+patch-probe*.json
+
+# Local env
+.env
+.env.local
+*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local build artifacts
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Node dependencies
+node_modules/
+**/node_modules/
+
+# Temporary patch files
+patch-*.json
+patch-probe*.json
+
+# Local env
+.env
+.env.local
+*.local
+
+# Logs
+*.log

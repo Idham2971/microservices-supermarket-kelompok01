@@ -1,0 +1,46 @@
+ .gitignore                                         |  26 [32m+[m[31m-[m
+ frontend/src/app/core/services/telemetry.go        |  48 [32m++[m
+ frontend/src/notification_worker.js                | 119 [32m+++++[m
+ k8s/00-namespace.yaml                              |   6 [32m+[m
+ k8s/01-configmap.yaml                              |   0
+ k8s/02-secret.yaml                                 |  29 [32m++[m
+ k8s/03-pvc.yaml                                    |  32 [32m++[m
+ k8s/04-rabbitmq.yaml                               | 105 [32m+++++[m
+ k8s/05-databases.yaml                              |   0
+ k8s/06-catalog-auth.yaml                           |   0
+ k8s/07-order-inventory.yaml                        |  62 [32m+++[m
+ k8s/08-api-gateway.yaml                            |   0
+ k8s/09-ingress.yaml                                |  20 [32m+[m
+ k8s/metrics-services.yaml                          |  19 [32m+[m
+ k8s/observability/grafana.yaml                     |  49 [32m++[m
+ k8s/observability/jaeger.yaml                      |  34 [32m++[m
+ k8s/observability/prometheus.yaml                  |  69 [32m+++[m
+ k8s/observability/prometheus.yml                   |  18 [32m+[m
+ services/appointment-service/Dockerfile            |  12 [32m+[m
+ .../consumer/redis_idempotency.go                  |  74 [32m+++[m
+ .../appointment-service/consumer/stock_consumer.go | 104 [32m++++[m
+ services/appointment-service/ddl/init.sql          |  31 [32m++[m
+ services/appointment-service/go.mod                |  42 [32m++[m
+ services/appointment-service/go.sum                | 110 [32m+++++[m
+ services/appointment-service/health.go             |   1 [32m+[m
+ services/appointment-service/main.go               | 194 [32m++++++++[m
+ services/appointment-service/pb/pharmacy.pb.go     | 524 [32m+++++++++++++++++++++[m
+ .../appointment-service/pb/pharmacy_grpc.pb.go     | 147 [32m++++++[m
+ .../publisher/event_publisher.go                   | 135 [32m++++++[m
+ services/appointment-service/telemetry.go          | 128 [32m+++++[m
+ services/notification-service/.dockerignore        |   4 [32m+[m
+ services/notification-service/Dockerfile           |  10 [32m+[m
+ services/notification-service/package.json         |  14 [32m+[m
+ .../src/notification_worker.js                     | 110 [32m+++++[m
+ services/pharmacy-service/Dockerfile               |  12 [32m+[m
+ .../consumer/prescription_consumer.go              | 232 [32m+++++++++[m
+ .../pharmacy-service/consumer/redis_idempotency.go |  73 [32m+++[m
+ services/pharmacy-service/ddl/init.js              |  43 [32m++[m
+ services/pharmacy-service/go.mod                   |  53 [32m+++[m
+ services/pharmacy-service/go.sum                   | 141 [32m++++++[m
+ services/pharmacy-service/main.go                  | 192 [32m++++++++[m
+ services/pharmacy-service/pb/pharmacy.pb.go        | 524 [32m+++++++++++++++++++++[m
+ services/pharmacy-service/pb/pharmacy_grpc.pb.go   | 147 [32m++++++[m
+ .../pharmacy-service/publisher/stock_publisher.go  |  70 [32m+++[m
+ services/pharmacy-service/telemetry.go             | 128 [32m+++++[m
+ 45 files changed, 3890 insertions(+), 1 deletion(-)
